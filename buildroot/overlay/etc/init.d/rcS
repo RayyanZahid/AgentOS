@@ -1,0 +1,6 @@
+#!/bin/sh
+# Minimal init -- mount filesystems only, suppress all output
+/bin/mount -t proc proc /proc 2>/dev/null
+/bin/mount -o remount,rw / 2>/dev/null
+/bin/mkdir -p /dev/pts /dev/shm 2>/dev/null
+/bin/mount -a 2>/dev/null

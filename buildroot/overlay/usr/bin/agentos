@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "AgentOS placeholder - boot successful"
+sleep 999999

@@ -1,0 +1,12 @@
+# /etc/inittab -- AgentOS
+# BusyBox init format: <id>:<runlevels>:<action>:<process>
+
+# Mount essential filesystems
+::sysinit:/etc/init.d/rcS
+
+# Launch AgentOS with auto-restart on crash
+# In -nographic mode, console is ttyS0
+::respawn:/usr/bin/agentos
+
+# Clean shutdown
+::shutdown:/bin/umount -a -r
