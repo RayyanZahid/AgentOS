@@ -35,11 +35,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. No kernel messages, login prompts, or Linux artifacts are visible to the user -- boot is silent
   4. The Go binary is a single static executable (verified via `file` showing "statically linked") injected via rootfs overlay
   5. If the Go binary crashes, BusyBox init automatically restarts it within seconds
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
+- [ ] 01-01-PLAN.md -- Environment setup, buildroot configuration, and first bootable QEMU image
+- [ ] 01-02-PLAN.md -- Go binary with boot loading sequence, build scripts, and end-to-end verification
 
 ### Phase 2: Agent Runtime Core
 **Goal**: Agent scheduler manages goroutine-based agents with observable lifecycle states and priority-based scheduling
@@ -190,7 +190,7 @@ Note: Phases 5-6 can run in parallel with Phases 2-4 (no dependency overlap).
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Bootable System Foundation | 0/2 | Not started | - |
+| 1. Bootable System Foundation | 0/2 | Planning complete | - |
 | 2. Agent Runtime Core | 0/2 | Not started | - |
 | 3. Message Bus & LLM Gateway | 0/2 | Not started | - |
 | 4. Conversational Shell | 0/2 | Not started | - |
