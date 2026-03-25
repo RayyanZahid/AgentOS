@@ -2,13 +2,13 @@
 phase: 01-bootable-system-foundation
 plan: 1
 status: complete
-completed: 2026-03-24T23:27:16.595Z
+completed: 2026-03-24T23:52:48.717Z
 key-files:
   created:
     - buildroot/configs/agentos_defconfig
     - buildroot/overlay/etc/inittab
     - buildroot/overlay/etc/init.d/rcS
-    - buildroot/overlay/usr/bin/agentos
+    - buildroot/overlay/etc/inittab
   modified: []
 provides:
   - "Task 1: Install dependencies and configure buildroot with custom defconfig"
@@ -17,52 +17,46 @@ provides:
 
 # Plan 01-01 Summary
 
-Buildroot development environment set up in WSL2 with KVM acceleration. Custom buildroot image boots silently to the AgentOS placeholder in under 1 second.
-
-## What was built
-
-- **Buildroot configured** from `qemu_x86_64_defconfig` base with ccache enabled and rootfs overlay pointing to project's `buildroot/overlay/`
-- **Custom defconfig** saved at `buildroot/configs/agentos_defconfig`
-- **Overlay files**: custom `inittab` (no getty, respawn for agentos binary), minimal `rcS` init script (mounts only, all output suppressed), placeholder `agentos` shell script
-- **Buildroot image built** producing `bzImage` (6.3MB) and `rootfs.ext2` (60MB) in `~/buildroot/output/images/`
-
-## Verification results
-
-| Check | Result |
-|-------|--------|
-| KVM acceleration | OK - `/dev/kvm` present, `qemu-system-x86_64 -accel help` shows kvm |
-| Go installed | OK - go1.24.1 linux/amd64 at `/usr/local/go/bin/go` |
-| bzImage exists | OK - 6.3MB |
-| rootfs.ext2 exists | OK - 60MB |
-| ccache enabled | OK - `BR2_CCACHE=y` in `.config` and defconfig |
-| Overlay path set | OK - points to `/mnt/f/Directory/hackathonAgentOS/buildroot/overlay` |
-| inittab respawn | OK - `::respawn:/usr/bin/agentos` present |
-| inittab no getty | OK - no `getty` lines |
-| defconfig saved | OK - `buildroot/configs/agentos_defconfig` |
-| Silent boot | OK - no kernel messages visible |
-| No login prompt | OK - no getty, no prompt |
-| Placeholder message | OK - "AgentOS placeholder - boot successful" appears |
-| Boot time (KVM) | OK - sub-1-second (well under 15s requirement) |
-
-## WHPX/KVM acceleration decision
-
-**Selected: WSL2 KVM**
-
-**Reason:** QEMU is not installed on the Windows host. WHPX acceleration requires a Windows-native QEMU installation. Since WSL2 provides KVM access via `/dev/kvm` with excellent performance (sub-1-second boot), there is no practical benefit to installing a separate Windows QEMU + WHPX setup.
-
-- WHPX test result: **Not tested** - QEMU not available on Windows PATH or in standard install locations
-- Windows Hypervisor Platform feature: Requires elevation to check (moot without Windows QEMU)
-- WSL2 KVM boot time: sub-1-second - far exceeds the 15-second requirement
-- Decision: WSL2 KVM is the acceleration path for all development. Windows QEMU + WHPX can be added later if needed.
-
-## Build notes
-
-- Buildroot cloned to `~/buildroot` (WSL2 native filesystem for performance)
-- PATH must be cleaned before `make` to remove Windows paths containing spaces (buildroot rejects them)
-- Kernel cmdline: `rootwait root=/dev/vda quiet loglevel=0 console=ttyS0`
-- Go 1.24.1 installed at `/usr/local/go/bin/go` (needs PATH export in bashrc)
+Completed by per-task dispatch.
 
 ## Tasks Completed
 
-- **Task 1: Install dependencies and configure buildroot with custom defconfig**: success
-- **Task 2: Verify QEMU boot and silent boot experience**: success
+- **Task 1: Install dependencies and configure buildroot with custom defconfig**: success (330.7s, $1.204)
+- **Task 2: Verify QEMU boot and silent boot experience**: success (115.6s, $0.420)
+
+## Acceleration Path Decision
+
+**Selected: WSL2 KVM** (over Windows WHPX)
+
+WHPX testing outcome: **QEMU not installed on Windows host.** The `qemu-system-x86_64.exe` command is not available on the Windows PATH. The `Get-WindowsOptionalFeature` check for HypervisorPlatform requires elevation and could not be run in the sandboxed environment.
+
+WSL2 KVM is confirmed working:
+- `/dev/kvm` exists with proper permissions (`crw-rw---- root kvm`)
+- User is in the `kvm` group
+- `qemu-system-x86_64 -accel help` lists `kvm` as available
+- Boot test with `-enable-kvm` completes successfully in ~2 seconds
+
+**Decision:** WSL2 KVM is the selected acceleration path. Windows QEMU+WHPX could be installed later if comparative testing is desired, but KVM performance is excellent and sufficient.
+
+## Verification Results (All Pass)
+
+| Check | Result |
+|-------|--------|
+| KVM access | OK |
+| Go installed (1.24.1) | OK |
+| bzImage exists | OK |
+| rootfs.ext2 exists | OK |
+| ccache enabled | OK |
+| overlay path set | OK |
+| inittab respawn | OK |
+| inittab no-getty | OK |
+| defconfig saved | OK |
+
+## Environment Details
+
+- **QEMU:** 8.2.2 (Debian package in WSL2 Ubuntu)
+- **Go:** 1.24.1 linux/amd64
+- **Buildroot:** 2026.02 (tag 2026.02-348-g50eca46e35)
+- **Kernel:** 6.18.7 (bzImage, x86 boot executable)
+- **Rootfs:** ext2, 60MB
+- **Boot:** Silent (quiet loglevel=0), no getty, respawn on /usr/bin/agentos
